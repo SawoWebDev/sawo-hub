@@ -1,775 +1,1002 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="logo-sawo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>SAWO Hub</title>
-<style>
-  :root{
-    --bg-top:#eef0fb;
-    --bg-bottom:#e4e7f6;
-    --card-bg:#ffffff;
-    --card-border:#e8e8ef;
-    --text:#3a3a4a;
-    --label:#4a4a5a;
-    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-hover: 0 8px 20px rgba(60,60,100,0.12);
-  }
-  *{box-sizing:border-box;}
-  html,body{
-    margin:0;
-    padding:0;
-    height:100%;
-    font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
-    color:var(--text);
-    overflow-x:hidden;
-  }
-  body{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    min-height:100%;
-  }
-  .bg-hub{
-    position:fixed;
-    right:-140px;
-    bottom:-140px;
-    width:min(560px, 70vw);
-    height:auto;
-    opacity:0.16;
-    pointer-events:none;
-    z-index:0;
-  }
-  .bg-hub .spin{
-    transform-origin:250px 250px;
-    animation:hub-spin 200s linear infinite;
-  }
-  @keyframes hub-spin{ to{ transform:rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce){
-    .bg-hub .spin{ animation:none; }
-  }
-  header, main{
-    position:relative;
-    z-index:1;
-  }
-  header{
-    padding:28px 40px 8px 40px;
-    text-align:center;
-  }
-  header .brand{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-  }
-  header .brand img{
-    width:30px;
-    height:30px;
-    object-fit:contain;
-  }
-  header h1{
-    font-size:22px;
-    font-weight:600;
-    margin:0;
-    letter-spacing:0.2px;
-    color:#33334a;
-  }
-  header p{
-    margin:4px 0 0 0;
-    font-size:13px;
-    color:#8888a0;
-  }
-  main{
-    padding:20px 40px 60px 40px;
-    display:flex;
-    justify-content:center;
-    width:100%;
-  }
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(4, 136px);
-    gap:22px 26px;
-    justify-content:center;
-    max-width:960px;
-  }
-  a.tile{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-decoration:none;
-    color:inherit;
-    outline:none;
-    position:relative;
-  }
-  a.tile[data-tip]::after{
-    content:attr(data-tip);
-    position:absolute;
-    bottom:calc(100% + 8px);
-    left:50%;
-    transform:translate(-50%, 4px);
-    width:220px;
-    padding:8px 10px;
-    background:#2f2f44;
-    color:#ffffff;
-    font-size:11.5px;
-    font-weight:500;
-    line-height:1.45;
-    text-align:center;
-    border-radius:8px;
-    box-shadow:0 6px 18px rgba(30,30,60,0.22);
-    opacity:0;
-    visibility:hidden;
-    pointer-events:none;
-    transition:opacity 0.15s ease, transform 0.15s ease;
-    z-index:5;
-  }
-  a.tile[data-tip]:hover::after,
-  a.tile[data-tip]:focus-visible::after{
-    opacity:1;
-    visibility:visible;
-    transform:translate(-50%, 0);
-  }
-  .icon-box{
-    width:92px;
-    height:92px;
-    background:var(--card-bg);
-    border:1px solid var(--card-border);
-    border-radius:16px;
-    box-shadow:var(--shadow);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition:transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  a.tile:hover .icon-box{
-    transform:translateY(-3px);
-    box-shadow:var(--shadow-hover);
-  }
-  a.tile:active .icon-box{
-    transform:translateY(0);
-  }
-  .icon-box svg{
-    width:48px;
-    height:48px;
-  }
-  .label{
-    margin-top:10px;
-    font-size:13px;
-    font-weight:500;
-    color:var(--label);
-    text-align:center;
-    line-height:1.3;
-    max-width:120px;
-  }
-  .badge{
-    font-size:9px;
-    font-weight:600;
-    color:#9a7b00;
-    background:#fff3cd;
-    border-radius:6px;
-    padding:1px 6px;
-    margin-top:4px;
-    display:inline-block;
-  }
-  .badge.hold{
-    color:#a12b2b;
-    background:#fde1e1;
-  }
-  #gate{
-    position:fixed;
-    inset:0;
-    z-index:10;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
-  }
-  .gate-box{
-    background:var(--card-bg);
-    border:1px solid var(--card-border);
-    border-radius:18px;
-    box-shadow:var(--shadow-hover);
-    padding:36px 32px;
-    width:260px;
-    text-align:center;
-  }
-  .gate-box img{
-    width:40px;
-    height:40px;
-    object-fit:contain;
-    margin-bottom:10px;
-  }
-  .gate-box h2{
-    margin:0 0 4px 0;
-    font-size:18px;
-    color:#33334a;
-  }
-  .gate-box p{
-    margin:0 0 18px 0;
-    font-size:12.5px;
-    color:#8888a0;
-  }
-  .gate-box input{
-    width:100%;
-    box-sizing:border-box;
-    padding:10px 12px;
-    font-size:16px;
-    letter-spacing:1px;
-    text-align:center;
-    border:1px solid var(--card-border);
-    border-radius:10px;
-    outline:none;
-    margin-bottom:12px;
-  }
-  .gate-box input:focus{
-    border-color:#8E7CF0;
-  }
-  .gate-box button{
-    width:100%;
-    padding:10px 12px;
-    font-size:14px;
-    font-weight:600;
-    color:#ffffff;
-    background:linear-gradient(135deg, #6C9CF7, #6450C9);
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-  }
-  .gate-box button:hover{
-    opacity:0.92;
-  }
-  #gate-error{
-    display:none;
-    color:#e8594a;
-    font-size:12px;
-    margin:10px 0 0 0;
-  }
-  #hub-content{
-    display:contents;
-  }
-
-  /* ---------- Responsive ---------- */
-  .gate-box{ width:min(260px, calc(100vw - 40px)); }
-  .grid{ width:100%; }
-
-  /* Tooltips can't be hovered on touch screens and overflow on narrow ones */
-  @media (hover:none), (max-width:700px){
-    a.tile[data-tip]::after{ display:none; }
-    .info-btn{ display:flex; }
-  }
-
-  /* Tap-to-read info button + description sheet (touch / narrow screens) */
-  .info-btn{
-    display:none;
-    position:absolute;
-    top:6px;
-    right:6px;
-    width:24px;
-    height:24px;
-    align-items:center;
-    justify-content:center;
-    border-radius:50%;
-    background:rgba(255,255,255,0.92);
-    border:1px solid var(--card-border);
-    color:#6450C9;
-    font:700 13px/1 Georgia, serif;
-    font-style:italic;
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .icon-box{ position:relative; }
-  #info-sheet{
-    position:fixed;
-    inset:0;
-    z-index:20;
-    display:none;
-    align-items:flex-end;
-    justify-content:center;
-    background:rgba(30,30,60,0.35);
-  }
-  #info-sheet.open{ display:flex; }
-  .info-card{
-    width:min(420px, 100%);
-    box-sizing:border-box;
-    background:#ffffff;
-    border-radius:18px 18px 0 0;
-    padding:20px 20px calc(20px + env(safe-area-inset-bottom));
-    box-shadow:0 -8px 30px rgba(30,30,60,0.2);
-  }
-  .info-card h3{ margin:0 0 6px; font-size:16px; color:#33334a; }
-  .info-card p{ margin:0 0 16px; font-size:13.5px; line-height:1.5; color:#55556a; }
-  .info-actions{ display:flex; gap:10px; }
-  .info-actions a, .info-actions button{
-    flex:1;
-    padding:11px 12px;
-    font-size:14px;
-    font-weight:600;
-    border-radius:10px;
-    text-align:center;
-    text-decoration:none;
-    cursor:pointer;
-  }
-  .info-actions a{
-    color:#fff;
-    background:linear-gradient(135deg, #6C9CF7, #6450C9);
-    border:none;
-  }
-  .info-actions button{
-    color:#33334a;
-    background:#fff;
-    border:1px solid var(--card-border);
-  }
-
-  /* Tablet: 3 columns */
-  @media (max-width:900px){
-    header{ padding:24px 24px 8px; }
-    main{ padding:20px 24px 48px; }
-    .grid{
-      grid-template-columns:repeat(3, minmax(0, 136px));
-      gap:22px 24px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="logo-sawo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>SAWO Hub</title>
+  <style>
+    :root {
+      --bg-top: #eef0fb;
+      --bg-bottom: #e4e7f6;
+      --card-bg: #ffffff;
+      --card-border: #e8e8ef;
+      --text: #3a3a4a;
+      --label: #4a4a5a;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 8px 20px rgba(60, 60, 100, 0.12);
     }
-  }
 
-  /* Large phones / small tablets: 2 fluid columns */
-  @media (max-width:560px){
-    header{ padding:20px 16px 4px; }
-    header h1{ font-size:20px; }
-    header p{ font-size:12.5px; }
-    main{ padding:16px 16px 40px; }
-    .grid{
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:20px 14px;
-      max-width:400px;
+    * {
+      box-sizing: border-box;
     }
-    .icon-box{
-      width:min(100%, 104px);
-      height:auto;
-      aspect-ratio:1 / 1;
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      overflow-x: hidden;
     }
-    .icon-box svg{ width:50%; height:50%; }
-    .label{ max-width:100%; font-size:13px; padding:0 4px; }
-    .bg-hub{ right:-100px; bottom:-100px; width:min(360px, 90vw); }
-    .gate-box{ padding:28px 22px; }
-  }
 
-  /* Very small phones */
-  @media (max-width:340px){
-    .grid{ gap:16px 10px; }
-    .label{ font-size:12px; }
-  }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100%;
+    }
 
-  /* Landscape phones: keep gate usable with short viewport */
-  @media (max-height:480px){
-    #gate{ align-items:flex-start; overflow-y:auto; padding:12px 0; }
-    .gate-box{ margin:auto; padding:20px 22px; }
-  }
-</style>
+    .bg-hub {
+      position: fixed;
+      right: -140px;
+      bottom: -140px;
+      width: min(560px, 70vw);
+      height: auto;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-hub .spin {
+      transform-origin: 250px 250px;
+      animation: hub-spin 200s linear infinite;
+    }
+
+    @keyframes hub-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-hub .spin {
+        animation: none;
+      }
+    }
+
+    header,
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 28px 40px 8px 40px;
+      text-align: center;
+    }
+
+    header .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    header .brand img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 0.2px;
+      color: #33334a;
+    }
+
+    header p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #8888a0;
+    }
+
+    main {
+      padding: 20px 40px 60px 40px;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 136px);
+      gap: 22px 26px;
+      justify-content: center;
+      max-width: 960px;
+    }
+
+    a.tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      outline: none;
+      position: relative;
+    }
+
+    a.tile[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translate(-50%, 4px);
+      width: 220px;
+      padding: 8px 10px;
+      background: #2f2f44;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      text-align: center;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(30, 30, 60, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 5;
+    }
+
+    a.tile[data-tip]:hover::after,
+    a.tile[data-tip]:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .icon-box {
+      width: 92px;
+      height: 92px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    a.tile:hover .icon-box {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    a.tile:active .icon-box {
+      transform: translateY(0);
+    }
+
+    .icon-box svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    .label {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--label);
+      text-align: center;
+      line-height: 1.3;
+      max-width: 120px;
+    }
+
+    .badge {
+      font-size: 9px;
+      font-weight: 600;
+      color: #9a7b00;
+      background: #fff3cd;
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .badge.hold {
+      color: #a12b2b;
+      background: #fde1e1;
+    }
+
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+    }
+
+    .gate-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-hover);
+      padding: 36px 32px;
+      width: 260px;
+      text-align: center;
+    }
+
+    .gate-box img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+
+    .gate-box h2 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      color: #33334a;
+    }
+
+    .gate-box p {
+      margin: 0 0 18px 0;
+      font-size: 12.5px;
+      color: #8888a0;
+    }
+
+    .gate-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      text-align: center;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .gate-box input:focus {
+      border-color: #8E7CF0;
+    }
+
+    .gate-box button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #6C9CF7, #6450C9);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .gate-box button:hover {
+      opacity: 0.92;
+    }
+
+    #gate-error {
+      display: none;
+      color: #e8594a;
+      font-size: 12px;
+      margin: 10px 0 0 0;
+    }
+
+    #hub-content {
+      display: contents;
+    }
+
+    /* ---------- Responsive ---------- */
+    .gate-box {
+      width: min(260px, calc(100vw - 40px));
+    }
+
+    .grid {
+      width: 100%;
+    }
+
+    /* Tooltips can't be hovered on touch screens and overflow on narrow ones */
+    @media (hover:none),
+    (max-width:700px) {
+      a.tile[data-tip]::after {
+        display: none;
+      }
+
+      .info-btn {
+        display: flex;
+      }
+    }
+
+    /* Tap-to-read info button + description sheet (touch / narrow screens) */
+    .info-btn {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--card-border);
+      color: #6450C9;
+      font: 700 13px/1 Georgia, serif;
+      font-style: italic;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-box {
+      position: relative;
+    }
+
+    #info-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(30, 30, 60, 0.35);
+    }
+
+    #info-sheet.open {
+      display: flex;
+    }
+
+    .info-card {
+      width: min(420px, 100%);
+      box-sizing: border-box;
+      background: #ffffff;
+      border-radius: 18px 18px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(30, 30, 60, 0.2);
+    }
+
+    .info-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #33334a;
+    }
+
+    .info-card p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #55556a;
+    }
+
+    .info-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .info-actions a,
+    .info-actions button {
+      flex: 1;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .info-actions a {
+      color: #fff;
+      background: linear-gradient(135deg, #6C9CF7, #6450C9);
+      border: none;
+    }
+
+    .info-actions button {
+      color: #33334a;
+      background: #fff;
+      border: 1px solid var(--card-border);
+    }
+
+    /* Tablet: 3 columns */
+    @media (max-width:900px) {
+      header {
+        padding: 24px 24px 8px;
+      }
+
+      main {
+        padding: 20px 24px 48px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 136px));
+        gap: 22px 24px;
+      }
+    }
+
+    /* Large phones / small tablets: 2 fluid columns */
+    @media (max-width:560px) {
+      header {
+        padding: 20px 16px 4px;
+      }
+
+      header h1 {
+        font-size: 20px;
+      }
+
+      header p {
+        font-size: 12.5px;
+      }
+
+      main {
+        padding: 16px 16px 40px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 14px;
+        max-width: 400px;
+      }
+
+      .icon-box {
+        width: min(100%, 104px);
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      .icon-box svg {
+        width: 50%;
+        height: 50%;
+      }
+
+      .label {
+        max-width: 100%;
+        font-size: 13px;
+        padding: 0 4px;
+      }
+
+      .bg-hub {
+        right: -100px;
+        bottom: -100px;
+        width: min(360px, 90vw);
+      }
+
+      .gate-box {
+        padding: 28px 22px;
+      }
+    }
+
+    /* Very small phones */
+    @media (max-width:340px) {
+      .grid {
+        gap: 16px 10px;
+      }
+
+      .label {
+        font-size: 12px;
+      }
+    }
+
+    /* Landscape phones: keep gate usable with short viewport */
+    @media (max-height:480px) {
+      #gate {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 12px 0;
+      }
+
+      .gate-box {
+        margin: auto;
+        padding: 20px 22px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div id="hub-content">
+  <div id="hub-content">
 
-<svg class="bg-hub" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <g class="spin">
-    <!-- spokes from center to each outer node -->
-    <g stroke="#232748" stroke-width="14" stroke-linecap="round">
-      <line x1="250" y1="250" x2="250" y2="80"/>
-      <line x1="250" y1="250" x2="397" y2="165"/>
-      <line x1="250" y1="250" x2="397" y2="335"/>
-      <line x1="250" y1="250" x2="250" y2="420"/>
-      <line x1="250" y1="250" x2="103" y2="335"/>
-      <line x1="250" y1="250" x2="103" y2="165"/>
-    </g>
+    <svg class="bg-hub" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g class="spin">
+        <!-- spokes from center to each outer node -->
+        <g stroke="#232748" stroke-width="14" stroke-linecap="round">
+          <line x1="250" y1="250" x2="250" y2="80" />
+          <line x1="250" y1="250" x2="397" y2="165" />
+          <line x1="250" y1="250" x2="397" y2="335" />
+          <line x1="250" y1="250" x2="250" y2="420" />
+          <line x1="250" y1="250" x2="103" y2="335" />
+          <line x1="250" y1="250" x2="103" y2="165" />
+        </g>
 
-    <!-- mask the spoke stubs behind the hub -->
-    <circle cx="250" cy="250" r="58" fill="#f3f4fb"/>
+        <!-- mask the spoke stubs behind the hub -->
+        <circle cx="250" cy="250" r="58" fill="#f3f4fb" />
 
-    <!-- central hub: ring + solid core -->
-    <circle cx="250" cy="250" r="58" fill="none" stroke="#232748" stroke-width="18"/>
-    <circle cx="250" cy="250" r="30" fill="#232748"/>
+        <!-- central hub: ring + solid core -->
+        <circle cx="250" cy="250" r="58" fill="none" stroke="#232748" stroke-width="18" />
+        <circle cx="250" cy="250" r="30" fill="#232748" />
 
-    <!-- outer nodes: alternating hollow / solid -->
-    <circle cx="250" cy="80"  r="26" fill="none" stroke="#232748" stroke-width="11"/>
-    <circle cx="397" cy="165" r="32" fill="#232748"/>
-    <circle cx="397" cy="335" r="28" fill="none" stroke="#232748" stroke-width="11"/>
-    <circle cx="250" cy="420" r="40" fill="#232748"/>
-    <circle cx="103" cy="335" r="28" fill="none" stroke="#232748" stroke-width="11"/>
-    <circle cx="103" cy="165" r="32" fill="#232748"/>
-  </g>
-</svg>
+        <!-- outer nodes: alternating hollow / solid -->
+        <circle cx="250" cy="80" r="26" fill="none" stroke="#232748" stroke-width="11" />
+        <circle cx="397" cy="165" r="32" fill="#232748" />
+        <circle cx="397" cy="335" r="28" fill="none" stroke="#232748" stroke-width="11" />
+        <circle cx="250" cy="420" r="40" fill="#232748" />
+        <circle cx="103" cy="335" r="28" fill="none" stroke="#232748" stroke-width="11" />
+        <circle cx="103" cy="165" r="32" fill="#232748" />
+      </g>
+    </svg>
 
-<header>
-  <div class="brand">
-    <img src="logo-sawo.png" alt="SAWO logo">
-    <h1>SAWO Hub</h1>
+    <header>
+      <div class="brand">
+        <img src="logo-sawo.png" alt="SAWO logo">
+        <h1>SAWO Hub</h1>
+      </div>
+      <p>Internal tools &amp; systems</p>
+    </header>
+
+    <main>
+      <div class="grid">
+
+        <a class="tile" href="https://www.sawo.com/" target="_blank" rel="noopener"
+          data-tip="SAWO's main public website.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="19" fill="url(#g8)" />
+              <ellipse cx="24" cy="24" rx="8" ry="19" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6"
+                fill="none" />
+              <path d="M5 24 H43" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6" />
+              <path d="M8 15 C13 18 35 18 40 15" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4" fill="none" />
+              <path d="M8 33 C13 30 35 30 40 33" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4" fill="none" />
+              <defs>
+                <linearGradient id="g8" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#5BA8F7" />
+                  <stop offset="1" stop-color="#2E6FCC" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">SAWO Main Website</div>
+        </a>
+
+        <a class="tile" href="https://saworepo1.pages.dev/" target="_blank" rel="noopener"
+          data-tip="The new SAWO website, built in React.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="url(#g13)" stroke-width="2.4" fill="none">
+                <ellipse cx="24" cy="24" rx="17" ry="6.5" />
+                <ellipse cx="24" cy="24" rx="17" ry="6.5" transform="rotate(60 24 24)" />
+                <ellipse cx="24" cy="24" rx="17" ry="6.5" transform="rotate(120 24 24)" />
+              </g>
+              <circle cx="24" cy="24" r="3.4" fill="url(#g13)" />
+              <defs>
+                <linearGradient id="g13" x1="7" y1="7" x2="41" y2="41" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4FC3E8" />
+                  <stop offset="1" stop-color="#1E8BB8" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">New SAWO Site (React)</div>
+        </a>
+
+        <a class="tile" href="https://sawo-chatbot.vercel.app/" target="_blank" rel="noopener"
+          data-tip="Admin panel for the AI chat assistant on sawo.com: answers visitors in their language, collects inquiries, and logs conversations and costs.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M6 10 C6 7.8 7.8 6 10 6 H38 C40.2 6 42 7.8 42 10 V28 C42 30.2 40.2 32 38 32 H18 L9 40 V32 H10 C7.8 32 6 30.2 6 28 Z"
+                fill="url(#g3)" />
+              <circle cx="17" cy="19" r="2.6" fill="#ffffff" />
+              <circle cx="24" cy="19" r="2.6" fill="#ffffff" />
+              <circle cx="31" cy="19" r="2.6" fill="#ffffff" />
+              <defs>
+                <linearGradient id="g3" x1="6" y1="6" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FF8A5B" />
+                  <stop offset="1" stop-color="#E8594A" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">SAWO Chatbot</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:7000/" target="_blank" rel="noopener"
+          data-tip="AI helpdesk chat that answers questions only from SAWO's internal knowledge base. Unanswered questions are logged for a human agent.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H20l-8 7v-7a4 4 0 0 1-4-4z"
+                fill="url(#g12)" />
+              <circle cx="17" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.9" />
+              <circle cx="24" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.75" />
+              <circle cx="31" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.6" />
+              <defs>
+                <linearGradient id="g12" x1="8" y1="8" x2="40" y2="39" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#5B8DEF" />
+                  <stop offset="1" stop-color="#3461C1" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">SAWO Helpdesk</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:3001/" target="_blank" rel="noopener"
+          data-tip="Operations playbook: versioned SOPs with approvals, QR/PDF sharing, checklists, kanban cards and a skills matrix.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="7" y="6" width="34" height="36" rx="3" fill="url(#g10)" />
+              <path d="M7 6 L7 42" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" />
+              <rect x="13" y="13" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.85" />
+              <rect x="13" y="19" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="13" y="25" width="14" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="13" y="31" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65" />
+              <defs>
+                <linearGradient id="g10" x1="7" y1="6" x2="41" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F2A74B" />
+                  <stop offset="1" stop-color="#D47F1F" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">SAWO Playbook</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:8085/mo-close/" target="_blank" rel="noopener"
+          data-tip="General automation system for manufacturing order closing.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18" fill="url(#g16)" />
+              <path d="M15 24.5 L21.5 31 L33.5 17.5" stroke="#ffffff" stroke-width="3.2" fill="none"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <defs>
+                <linearGradient id="g16" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#34C1B3" />
+                  <stop offset="1" stop-color="#1E8F85" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">General Automation System</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:3200/" target="_blank" rel="noopener"
+          data-tip="Take a photo of a handwritten production whiteboard and AI turns it into an editable Excel sheet, filed by plant, area, section and day.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="8" width="40" height="26" rx="4" fill="#5B8DEF" />
+              <rect x="4" y="8" width="40" height="26" rx="4" fill="url(#g1)" />
+              <path d="M10 28 L18 18 L24 24 L32 12 L38 20" stroke="#ffffff" stroke-width="2.4" fill="none"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="18" y="36" width="12" height="3" rx="1.5" fill="#8CA6D6" />
+              <rect x="14" y="40" width="20" height="3" rx="1.5" fill="#8CA6D6" />
+              <defs>
+                <linearGradient id="g1" x1="4" y1="8" x2="44" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#6C9CF7" />
+                  <stop offset="1" stop-color="#3E6FD9" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Output Monitoring</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:3100/" target="_blank" rel="noopener"
+          data-tip="Tracks wood stock (pieces and CBM by pallet) and patch stock (by box), with dated IN/OUT movements, balances and reports.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 5 L42 15 V33 L24 43 L6 33 V15 Z" fill="url(#g2)" />
+              <path d="M24 5 L42 15 L24 25 L6 15 Z" fill="#C98A4B" />
+              <path d="M6 15 L24 25 V43 L6 33 Z" fill="#8B5A2B" />
+              <path d="M42 15 L24 25 V43 L42 33 Z" fill="#A96E37" />
+              <defs>
+                <linearGradient id="g2" x1="6" y1="5" x2="42" y2="43" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#C98A4B" />
+                  <stop offset="1" stop-color="#8B5A2B" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Wood Working Inventory System</div>
+        </a>
+
+        <!-- <a class="tile" href="http://172.16.2.68:8000/" target="_blank" rel="noopener"
+          data-tip="Automates generating and assigning serial numbers for SAWO products.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="14" width="38" height="20" rx="3" fill="url(#g5)" />
+              <rect x="9" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="13" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="16" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="20" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="23" y="18" width="3" height="12" fill="#ffffff" />
+              <rect x="28" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="31" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="35" y="18" width="1.2" height="12" fill="#ffffff" />
+              <defs>
+                <linearGradient id="g5" x1="5" y1="14" x2="43" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#5B5B6B" />
+                  <stop offset="1" stop-color="#2E2E3A" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Serial Number Automation</div>
+        </a> -->
+
+        <a class="tile" href="http://172.16.2.68:3000/" target="_blank" rel="noopener"
+          data-tip="Technical drawing tool for the R&amp;D team.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="19" fill="url(#g7)" />
+              <path d="M24 10 V38 M10 24 H38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.6" />
+              <path d="M14 34 L34 14" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx="14" cy="34" r="3" fill="#ffffff" />
+              <circle cx="34" cy="14" r="3" fill="#ffffff" />
+              <defs>
+                <linearGradient id="g7" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#34D1B0" />
+                  <stop offset="1" stop-color="#1C9E85" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">CADQ – Drawing for R&amp;D</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:8090/" target="_blank" rel="noopener"
+          data-tip="Enter an Odoo Sales Order number to see its lines, match each item to its label PDF, and preview or print the stickers. Read-only to Odoo.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="8" width="36" height="32" rx="4" fill="url(#g9)" />
+              <rect x="12" y="15" width="24" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.85" />
+              <rect x="12" y="21" width="24" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="12" y="27" width="16" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="12" y="33" width="10" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65" />
+              <defs>
+                <linearGradient id="g9" x1="6" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A86BF0" />
+                  <stop offset="1" stop-color="#7A3FCC" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Odoo SO</div>
+        </a>
+
+        <a class="tile" href="downloads/QualityPointTool.exe" download
+          data-tip="Windows desktop tool for QA to manage quality control points (QCP).">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="9" y="4" width="30" height="40" rx="3" fill="url(#g4)" />
+              <rect x="14" y="11" width="20" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.85" />
+              <rect x="14" y="18" width="20" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="14" y="25" width="12" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65" />
+              <circle cx="32" cy="36" r="9" fill="#2FAE66" />
+              <path d="M28 36 L31 39 L37 32" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <defs>
+                <linearGradient id="g4" x1="9" y1="4" x2="39" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#8E7CF0" />
+                  <stop offset="1" stop-color="#6450C9" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">QCP Tool for QA</div>
+          <span class="badge">Download .exe</span>
+        </a>
+
+        <a class="tile" href="downloads/SAWO%20Packing%20List%20Invoice%20Generator.exe" download
+          data-tip="Windows desktop tool for Import/Export that generates packing lists and invoices for shipments.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="10" width="36" height="28" rx="3" fill="url(#g6)" />
+              <path d="M6 16 H42" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" />
+              <rect x="11" y="21" width="16" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.85" />
+              <rect x="11" y="26" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65" />
+              <rect x="11" y="31" width="10" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65" />
+              <circle cx="34" cy="29" r="6" fill="#FFC94A" />
+              <text x="34" y="32" font-size="7" font-family="Arial" font-weight="bold" fill="#8a5a00"
+                text-anchor="middle">$</text>
+              <defs>
+                <linearGradient id="g6" x1="6" y1="10" x2="42" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4FB0E0" />
+                  <stop offset="1" stop-color="#2E7FB8" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">IMPEX Automation</div>
+          <span class="badge">Download .exe</span>
+        </a>
+
+        <a class="tile" href="https://sawoaicad.vercel.app/login" target="_blank" rel="noopener"
+          data-tip="Admin console for the AI sauna designer: customers describe their sauna in chat and AI generates a CAD-style drawing for sales follow-up. On hold.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="36" height="36" rx="4" fill="url(#g11)" />
+              <path d="M14 32 L22 16 L26 16 L34 32" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              <path d="M17.5 26 L30.5 26" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.4"
+                stroke-linecap="round" />
+              <defs>
+                <linearGradient id="g11" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4FB8A8" />
+                  <stop offset="1" stop-color="#2D8577" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">SAWO AICAD</div>
+          <span class="badge hold">Hold</span>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:8011/" target="_blank" rel="noopener"
+          data-tip="Central monitoring dashboard for SAWO operations.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="8" width="38" height="26" rx="4" fill="url(#g14)" />
+              <path d="M10 25 L17 25 L20 16 L25 29 L29 20 L32 25 L38 25" stroke="#ffffff" stroke-width="2.4" fill="none"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="20" y="34" width="8" height="4" fill="#3E8E6A" />
+              <rect x="14" y="38" width="20" height="3" rx="1.5" fill="#3E8E6A" />
+              <defs>
+                <linearGradient id="g14" x1="5" y1="8" x2="43" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4FC08D" />
+                  <stop offset="1" stop-color="#2E8B64" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Central Monitoring</div>
+        </a>
+
+       <a class="tile" href="http://172.16.2.68:8095" target="_blank" rel="noopener"
+          data-tip="Track finished goods inventory that has not yet been allocated to orders.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 5 L42 14 L42 34 L24 43 L6 34 L6 14 Z" fill="url(#g15)" />
+              <path d="M6 14 L24 23 L42 14 M24 23 L24 43" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"
+                fill="none" />
+              <defs>
+                <linearGradient id="g15" x1="6" y1="5" x2="42" y2="43" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#7C8CF2" />
+                  <stop offset="1" stop-color="#4C5BD0" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Unallocated FG Inventory</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:8097/" target="_blank" rel="noopener"
+          data-tip="Odoo Excel export system.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="36" height="36" rx="8" fill="url(#g16)" />
+              <path d="M24 14 L24 34 M14 24 L34 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="g16" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F2A65A" />
+                  <stop offset="1" stop-color="#D9772B" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">Odoo Excel Export Systems</div>
+        </a>
+
+        <a class="tile" href="http://172.16.2.68:8105/" target="_blank" rel="noopener"
+          data-tip="Odoo Excel export system.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="36" height="36" rx="8" fill="url(#gRM)" />
+              <path d="M15 14 L15 34 M24 14 L24 34 M33 14 L33 34" stroke="#ffffff" stroke-width="2.4"
+                stroke-linecap="round" opacity="0.55" />
+              <circle cx="15" cy="29" r="3.4" fill="#ffffff" />
+              <circle cx="24" cy="19" r="3.4" fill="#ffffff" />
+              <circle cx="33" cy="26" r="3.4" fill="#ffffff" />
+              <defs>
+                <linearGradient id="gRM" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#5BB8F2" />
+                  <stop offset="1" stop-color="#2B7FD9" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="label">RM Parameter</div>
+        </a>
+
+       <a class="tile" href="http://172.16.2.68:8001" target="_blank" rel="noopener"
+          data-tip="Automates generating and assigning serial numbers for SAWO products.">
+          <div class="icon-box">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="5" y="14" width="38" height="20" rx="3" fill="url(#g5)" />
+              <rect x="9" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="13" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="16" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="20" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="23" y="18" width="3" height="12" fill="#ffffff" />
+              <rect x="28" y="18" width="1.2" height="12" fill="#ffffff" />
+              <rect x="31" y="18" width="2.4" height="12" fill="#ffffff" />
+              <rect x="35" y="18" width="1.2" height="12" fill="#ffffff" />
+              <defs>
+                <linearGradient id="g5" x1="5" y1="14" x2="43" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#5B5B6B" />
+                  <stop offset="1" stop-color="#2E2E3A" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <!-- <div class="label">Serial Number Automation</div> -->
+          <div class="label">Serial Tracker v2</div>
+        </a>
+
+      </div>
+    </main>
+
   </div>
-  <p>Internal tools &amp; systems</p>
-</header>
 
-<main>
-  <div class="grid">
-
-    <a class="tile" href="https://www.sawo.com/" target="_blank" rel="noopener" data-tip="SAWO's main public website.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="19" fill="url(#g8)"/>
-          <ellipse cx="24" cy="24" rx="8" ry="19" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6" fill="none"/>
-          <path d="M5 24 H43" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6"/>
-          <path d="M8 15 C13 18 35 18 40 15" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4" fill="none"/>
-          <path d="M8 33 C13 30 35 30 40 33" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.4" fill="none"/>
-          <defs>
-            <linearGradient id="g8" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#5BA8F7"/>
-              <stop offset="1" stop-color="#2E6FCC"/>
-            </linearGradient>
-          </defs>
-        </svg>
+  <div id="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="info-card">
+      <h3 id="info-title"></h3>
+      <p id="info-desc"></p>
+      <div class="info-actions">
+        <button type="button" id="info-close">Close</button>
+        <a id="info-open" target="_blank" rel="noopener">Open</a>
       </div>
-      <div class="label">SAWO Main Website</div>
-    </a>
-
-    <a class="tile" href="https://saworepo1.pages.dev/" target="_blank" rel="noopener" data-tip="The new SAWO website, built in React.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="url(#g13)" stroke-width="2.4" fill="none">
-            <ellipse cx="24" cy="24" rx="17" ry="6.5"/>
-            <ellipse cx="24" cy="24" rx="17" ry="6.5" transform="rotate(60 24 24)"/>
-            <ellipse cx="24" cy="24" rx="17" ry="6.5" transform="rotate(120 24 24)"/>
-          </g>
-          <circle cx="24" cy="24" r="3.4" fill="url(#g13)"/>
-          <defs>
-            <linearGradient id="g13" x1="7" y1="7" x2="41" y2="41" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4FC3E8"/>
-              <stop offset="1" stop-color="#1E8BB8"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">New SAWO Site (React)</div>
-    </a>
-
-    <a class="tile" href="https://sawo-chatbot.vercel.app/" target="_blank" rel="noopener" data-tip="Admin panel for the AI chat assistant on sawo.com: answers visitors in their language, collects inquiries, and logs conversations and costs.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6 10 C6 7.8 7.8 6 10 6 H38 C40.2 6 42 7.8 42 10 V28 C42 30.2 40.2 32 38 32 H18 L9 40 V32 H10 C7.8 32 6 30.2 6 28 Z" fill="url(#g3)"/>
-          <circle cx="17" cy="19" r="2.6" fill="#ffffff"/>
-          <circle cx="24" cy="19" r="2.6" fill="#ffffff"/>
-          <circle cx="31" cy="19" r="2.6" fill="#ffffff"/>
-          <defs>
-            <linearGradient id="g3" x1="6" y1="6" x2="42" y2="40" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#FF8A5B"/>
-              <stop offset="1" stop-color="#E8594A"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">SAWO Chatbot</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:7000/" target="_blank" rel="noopener" data-tip="AI helpdesk chat that answers questions only from SAWO's internal knowledge base. Unanswered questions are logged for a human agent.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H20l-8 7v-7a4 4 0 0 1-4-4z" fill="url(#g12)"/>
-          <circle cx="17" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.9"/>
-          <circle cx="24" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.75"/>
-          <circle cx="31" cy="20" r="2.2" fill="#ffffff" fill-opacity="0.6"/>
-          <defs>
-            <linearGradient id="g12" x1="8" y1="8" x2="40" y2="39" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#5B8DEF"/>
-              <stop offset="1" stop-color="#3461C1"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">SAWO Helpdesk</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:3001/" target="_blank" rel="noopener" data-tip="Operations playbook: versioned SOPs with approvals, QR/PDF sharing, checklists, kanban cards and a skills matrix.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="7" y="6" width="34" height="36" rx="3" fill="url(#g10)"/>
-          <path d="M7 6 L7 42" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
-          <rect x="13" y="13" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.85"/>
-          <rect x="13" y="19" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="13" y="25" width="14" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="13" y="31" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65"/>
-          <defs>
-            <linearGradient id="g10" x1="7" y1="6" x2="41" y2="42" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#F2A74B"/>
-              <stop offset="1" stop-color="#D47F1F"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">SAWO Playbook</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:8011/" target="_blank" rel="noopener" data-tip="Central monitoring dashboard for SAWO operations.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="8" width="38" height="26" rx="4" fill="url(#g14)"/>
-          <path d="M10 25 L17 25 L20 16 L25 29 L29 20 L32 25 L38 25" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="20" y="34" width="8" height="4" fill="#3E8E6A"/>
-          <rect x="14" y="38" width="20" height="3" rx="1.5" fill="#3E8E6A"/>
-          <defs>
-            <linearGradient id="g14" x1="5" y1="8" x2="43" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4FC08D"/>
-              <stop offset="1" stop-color="#2E8B64"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Central Monitoring</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:8095" target="_blank" rel="noopener" data-tip="Track finished goods inventory that has not yet been allocated to orders.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M24 5 L42 14 L42 34 L24 43 L6 34 L6 14 Z" fill="url(#g15)"/>
-          <path d="M6 14 L24 23 L42 14 M24 23 L24 43" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
-          <defs>
-            <linearGradient id="g15" x1="6" y1="5" x2="42" y2="43" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#7C8CF2"/>
-              <stop offset="1" stop-color="#4C5BD0"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Unallocated FG Inventory</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:8085/mo-close/" target="_blank" rel="noopener" data-tip="General automation system for manufacturing order closing.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="18" fill="url(#g16)"/>
-          <path d="M15 24.5 L21.5 31 L33.5 17.5" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs>
-            <linearGradient id="g16" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#34C1B3"/>
-              <stop offset="1" stop-color="#1E8F85"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">General Automation System</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:3200/" target="_blank" rel="noopener" data-tip="Take a photo of a handwritten production whiteboard and AI turns it into an editable Excel sheet, filed by plant, area, section and day.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="8" width="40" height="26" rx="4" fill="#5B8DEF"/>
-          <rect x="4" y="8" width="40" height="26" rx="4" fill="url(#g1)"/>
-          <path d="M10 28 L18 18 L24 24 L32 12 L38 20" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="18" y="36" width="12" height="3" rx="1.5" fill="#8CA6D6"/>
-          <rect x="14" y="40" width="20" height="3" rx="1.5" fill="#8CA6D6"/>
-          <defs>
-            <linearGradient id="g1" x1="4" y1="8" x2="44" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#6C9CF7"/>
-              <stop offset="1" stop-color="#3E6FD9"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Output Monitoring</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:3100/" target="_blank" rel="noopener" data-tip="Tracks wood stock (pieces and CBM by pallet) and patch stock (by box), with dated IN/OUT movements, balances and reports.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M24 5 L42 15 V33 L24 43 L6 33 V15 Z" fill="url(#g2)"/>
-          <path d="M24 5 L42 15 L24 25 L6 15 Z" fill="#C98A4B"/>
-          <path d="M6 15 L24 25 V43 L6 33 Z" fill="#8B5A2B"/>
-          <path d="M42 15 L24 25 V43 L42 33 Z" fill="#A96E37"/>
-          <defs>
-            <linearGradient id="g2" x1="6" y1="5" x2="42" y2="43" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#C98A4B"/>
-              <stop offset="1" stop-color="#8B5A2B"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Wood Working Inventory System</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:8000" target="_blank" rel="noopener" data-tip="Automates generating and assigning serial numbers for SAWO products.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="14" width="38" height="20" rx="3" fill="url(#g5)"/>
-          <rect x="9" y="18" width="2.4" height="12" fill="#ffffff"/>
-          <rect x="13" y="18" width="1.2" height="12" fill="#ffffff"/>
-          <rect x="16" y="18" width="2.4" height="12" fill="#ffffff"/>
-          <rect x="20" y="18" width="1.2" height="12" fill="#ffffff"/>
-          <rect x="23" y="18" width="3" height="12" fill="#ffffff"/>
-          <rect x="28" y="18" width="1.2" height="12" fill="#ffffff"/>
-          <rect x="31" y="18" width="2.4" height="12" fill="#ffffff"/>
-          <rect x="35" y="18" width="1.2" height="12" fill="#ffffff"/>
-          <defs>
-            <linearGradient id="g5" x1="5" y1="14" x2="43" y2="34" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#5B5B6B"/>
-              <stop offset="1" stop-color="#2E2E3A"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Serial Number Automation</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:3000/" target="_blank" rel="noopener" data-tip="Technical drawing tool for the R&amp;D team.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="24" r="19" fill="url(#g7)"/>
-          <path d="M24 10 V38 M10 24 H38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.6"/>
-          <path d="M14 34 L34 14" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-          <circle cx="14" cy="34" r="3" fill="#ffffff"/>
-          <circle cx="34" cy="14" r="3" fill="#ffffff"/>
-          <defs>
-            <linearGradient id="g7" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#34D1B0"/>
-              <stop offset="1" stop-color="#1C9E85"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">CADQ – Drawing for R&amp;D</div>
-    </a>
-
-    <a class="tile" href="http://172.16.2.68:8090/" target="_blank" rel="noopener" data-tip="Enter an Odoo Sales Order number to see its lines, match each item to its label PDF, and preview or print the stickers. Read-only to Odoo.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="8" width="36" height="32" rx="4" fill="url(#g9)"/>
-          <rect x="12" y="15" width="24" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.85"/>
-          <rect x="12" y="21" width="24" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="12" y="27" width="16" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="12" y="33" width="10" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65"/>
-          <defs>
-            <linearGradient id="g9" x1="6" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#A86BF0"/>
-              <stop offset="1" stop-color="#7A3FCC"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">Odoo SO</div>
-    </a>
-
-    <a class="tile" href="downloads/QualityPointTool.exe" download data-tip="Windows desktop tool for QA to manage quality control points (QCP).">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="9" y="4" width="30" height="40" rx="3" fill="url(#g4)"/>
-          <rect x="14" y="11" width="20" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.85"/>
-          <rect x="14" y="18" width="20" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="14" y="25" width="12" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.65"/>
-          <circle cx="32" cy="36" r="9" fill="#2FAE66"/>
-          <path d="M28 36 L31 39 L37 32" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          <defs>
-            <linearGradient id="g4" x1="9" y1="4" x2="39" y2="44" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#8E7CF0"/>
-              <stop offset="1" stop-color="#6450C9"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">QCP Tool for QA</div>
-      <span class="badge">Download .exe</span>
-    </a>
-
-    <a class="tile" href="downloads/SAWO%20Packing%20List%20Invoice%20Generator.exe" download data-tip="Windows desktop tool for Import/Export that generates packing lists and invoices for shipments.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="10" width="36" height="28" rx="3" fill="url(#g6)"/>
-          <path d="M6 16 H42" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
-          <rect x="11" y="21" width="16" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.85"/>
-          <rect x="11" y="26" width="20" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65"/>
-          <rect x="11" y="31" width="10" height="2.6" rx="1.3" fill="#ffffff" fill-opacity="0.65"/>
-          <circle cx="34" cy="29" r="6" fill="#FFC94A"/>
-          <text x="34" y="32" font-size="7" font-family="Arial" font-weight="bold" fill="#8a5a00" text-anchor="middle">$</text>
-          <defs>
-            <linearGradient id="g6" x1="6" y1="10" x2="42" y2="38" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4FB0E0"/>
-              <stop offset="1" stop-color="#2E7FB8"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">IMPEX Automation</div>
-      <span class="badge">Download .exe</span>
-    </a>
-
-    <a class="tile" href="https://sawoaicad.vercel.app/login" target="_blank" rel="noopener" data-tip="Admin console for the AI sauna designer: customers describe their sauna in chat and AI generates a CAD-style drawing for sales follow-up. On hold.">
-      <div class="icon-box">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="6" y="6" width="36" height="36" rx="4" fill="url(#g11)"/>
-          <path d="M14 32 L22 16 L26 16 L34 32" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M17.5 26 L30.5 26" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round"/>
-          <defs>
-            <linearGradient id="g11" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4FB8A8"/>
-              <stop offset="1" stop-color="#2D8577"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div class="label">SAWO AICAD</div>
-      <span class="badge hold">Hold</span>
-    </a>
-
-  </div>
-</main>
-
-</div>
-
-<div id="info-sheet" role="dialog" aria-modal="true" aria-labelledby="info-title">
-  <div class="info-card">
-    <h3 id="info-title"></h3>
-    <p id="info-desc"></p>
-    <div class="info-actions">
-      <button type="button" id="info-close">Close</button>
-      <a id="info-open" target="_blank" rel="noopener">Open</a>
     </div>
   </div>
-</div>
 
-<script>
-(function(){
-  var sheet = document.getElementById('info-sheet');
-  var title = document.getElementById('info-title');
-  var desc = document.getElementById('info-desc');
-  var open = document.getElementById('info-open');
+  <script>
+    (function () {
+      var sheet = document.getElementById('info-sheet');
+      var title = document.getElementById('info-title');
+      var desc = document.getElementById('info-desc');
+      var open = document.getElementById('info-open');
 
-  function close(){ sheet.classList.remove('open'); }
+      function close() { sheet.classList.remove('open'); }
 
-  document.querySelectorAll('a.tile[data-tip]').forEach(function(tile){
-    var box = tile.querySelector('.icon-box');
-    var label = tile.querySelector('.label');
-    var btn = document.createElement('span');
-    btn.className = 'info-btn';
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('aria-label', 'About ' + label.textContent.trim());
-    btn.textContent = 'i';
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      title.textContent = label.textContent.trim();
-      desc.textContent = tile.getAttribute('data-tip');
-      open.href = tile.href;
-      if(tile.hasAttribute('download')){ open.setAttribute('download', ''); open.removeAttribute('target'); }
-      else { open.removeAttribute('download'); open.target = '_blank'; }
-      sheet.classList.add('open');
-    });
-    box.appendChild(btn);
-  });
+      document.querySelectorAll('a.tile[data-tip]').forEach(function (tile) {
+        var box = tile.querySelector('.icon-box');
+        var label = tile.querySelector('.label');
+        var btn = document.createElement('span');
+        btn.className = 'info-btn';
+        btn.setAttribute('role', 'button');
+        btn.setAttribute('aria-label', 'About ' + label.textContent.trim());
+        btn.textContent = 'i';
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          title.textContent = label.textContent.trim();
+          desc.textContent = tile.getAttribute('data-tip');
+          open.href = tile.href;
+          if (tile.hasAttribute('download')) { open.setAttribute('download', ''); open.removeAttribute('target'); }
+          else { open.removeAttribute('download'); open.target = '_blank'; }
+          sheet.classList.add('open');
+        });
+        box.appendChild(btn);
+      });
 
-  document.getElementById('info-close').addEventListener('click', close);
-  open.addEventListener('click', close);
-  sheet.addEventListener('click', function(e){ if(e.target === sheet) close(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
-})();
-</script>
+      document.getElementById('info-close').addEventListener('click', close);
+      open.addEventListener('click', close);
+      sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
 
 </body>
+
 </html>
